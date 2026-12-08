@@ -82,8 +82,8 @@ class _FallbackOptionsProvider(OptionsChainProvider):
     def get_options_expirations(self, ticker: str) -> List[date]:
         try:
             result = self._primary.get_options_expirations(ticker)
-        except Exception as exc:
-            self._record_fallback(f"{ticker}: Public provider error fetching expirations ({exc}) — using yfinance")
+        except Exception:
+            self._record_fallback(f"{ticker}: Public provider error fetching expirations — using yfinance")
             return self._secondary.get_options_expirations(ticker)
         if not result:
             self._record_fallback(f"{ticker}: Public provider returned no expirations — using yfinance")
@@ -93,8 +93,8 @@ class _FallbackOptionsProvider(OptionsChainProvider):
     def get_options_chain(self, ticker: str, expiration: date) -> Tuple[pd.DataFrame, pd.DataFrame]:
         try:
             calls, puts = self._primary.get_options_chain(ticker, expiration)
-        except Exception as exc:
-            self._record_fallback(f"{ticker} {expiration.isoformat()}: Public provider error fetching chain ({exc}) — using yfinance")
+        except Exception:
+            self._record_fallback(f"{ticker} {expiration.isoformat()}: Public provider error fetching chain — using yfinance")
             calls, puts = self._secondary.get_options_chain(ticker, expiration)
             self._enrich_greeks_from_public(calls, puts)
             return calls, puts
@@ -120,7 +120,7 @@ def build_options_provider(config: Dict[str, Any], logger) -> OptionsChainProvid
         if not os.environ.get(secret_env_var):
             _prominent_warning(
                 logger,
-                f"options_data_provider=public but env var '{secret_env_var}' is not set — falling back to yfinance",
+                "options_data_provider=public but the API key environment variable is not set — falling back to yfinance",
             )
             return yf_provider
         public_provider = PublicOptionsProvider(logger=logger, config=config, log_dir=log_dir)
