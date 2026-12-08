@@ -149,13 +149,10 @@ class PublicOptionsProvider(OptionsChainProvider):
         )
         if resp.status_code >= 400:
             self.logger.error(
-                "Public API request failed method=%s path=%s status=%s params=%s payload=%s response=%s",
+                "Public API request failed method=%s path=%s status=%s",
                 method,
                 path,
                 resp.status_code,
-                params,
-                payload,
-                (resp.text or "")[:1000],
             )
         resp.raise_for_status()
         return resp.json()
